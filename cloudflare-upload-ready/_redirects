@@ -1,0 +1,3 @@
+# Keep this rule before an existing site's catch-all redirects.
+# Existing catch-all rules must also exclude /poker/ and its assets.
+/poker /poker/ 301
