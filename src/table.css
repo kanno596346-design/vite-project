@@ -21,3 +21,11 @@
     margin-bottom: 32px;
   }
 }
+
+@media (max-width: 650px) {
+  .seat:not(.human) .hand-name {
+    left: 0;
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+}

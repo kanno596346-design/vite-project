@@ -111,6 +111,7 @@ export async function runTableChecks({client,click,check,screenshot,url,delay}) 
       assert.ok(await ev(`document.documentElement.scrollWidth<=innerWidth`));
       assert.ok(await ev(`Array.from(document.querySelectorAll('.card')).every(c=>{const r=c.getBoundingClientRect();return r.width>=20&&r.left>=0&&r.right<=innerWidth})`),'cards must remain readable and inside viewport');
       const {s}=await play();assert.equal(s.street,'showdown');assert.equal(s.pot,0);assert.equal(s.seats.reduce((sum,p)=>sum+p.stack,0),6000);
+      assert.ok(await ev('document.documentElement.scrollWidth <= innerWidth'), 'showdown layout overflows the viewport');
       await verifyPayoutLayout(type === 'holdem', s);
       await click('#historyOpen');assert.ok(await ev(`(()=>{const r=document.querySelector('#historyDialog').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height<=innerHeight})()`));await click('[data-close="historyDialog"]');
       await click('#settingsOpen');assert.ok(await ev(`(()=>{const r=document.querySelector('#settingsDialog').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height<=innerHeight})()`));await click('[data-close="settingsDialog"]');
