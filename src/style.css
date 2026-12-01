@@ -1,197 +1,561 @@
-:root{
-  --bg0:#070a12;
-  --bg1:#0b1a2a;
-  --panel:rgba(255,255,255,.06);
-  --panel2:rgba(0,0,0,.35);
-  --line:rgba(255,255,255,.14);
-  --text:#eaf2ff;
-  --muted:#a9bbd6;
-  --accent:#28d17c;
-  --warn:#ffcc66;
-  --danger:#ff5a6b;
-  --shadow: 0 10px 30px rgba(0,0,0,.35);
+/* =========================================================
+   MIXTABLE Poker
+   Compact UI
+   ========================================================= */
+
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  color: #4f4a63;
+  background: #f6f5f8;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
-*{ box-sizing:border-box; }
-html,body{ height:100%; }
-body{
-  margin:0;
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
-  color:var(--text);
+
+/* =========================================================
+   Reset
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  min-width: 320px;
   background:
-    radial-gradient(1200px 600px at 20% 0%, rgba(40,209,124,.18), transparent 60%),
-    radial-gradient(900px 500px at 90% 10%, rgba(80,140,255,.18), transparent 55%),
-    linear-gradient(180deg, var(--bg0), var(--bg1));
+    linear-gradient(
+      180deg,
+      #faf9fc 0%,
+      #f2f0f6 100%
+    );
 }
 
-/* layout */
-.mx-wrap{
-  max-width: 1200px;
-  margin: 24px auto;
-  padding: 0 16px 32px;
+button {
+  font: inherit;
 }
 
-.mx-topbar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  padding:14px 16px;
-  border-radius:16px;
-  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
-  border:1px solid var(--line);
-  box-shadow: var(--shadow);
+
+/* =========================================================
+   App
+   ========================================================= */
+
+#app {
+  width: 100%;
+  min-height: 100vh;
 }
 
-.mx-brand{
-  font-weight:800;
-  letter-spacing:.5px;
-  font-size: 18px;
+
+/* =========================================================
+   Main Shell
+   ========================================================= */
+
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  padding: 18px;
 }
-.mx-badges{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:flex-end;
+
+
+/* =========================================================
+   Poker Panel
+   ========================================================= */
+
+.poker-panel {
+  width: min(100%, 980px);
+
+  background: #ffffff;
+
+  border: 1px solid #dedbe6;
+  border-radius: 22px;
+
+  box-shadow:
+    0 12px 35px
+    rgba(40, 32, 60, 0.10);
+
+  padding: 18px 22px 20px;
+
+  text-align: center;
 }
-.mx-badge{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:6px 10px;
-  border-radius:999px;
-  background: rgba(0,0,0,.35);
-  border:1px solid rgba(255,255,255,.12);
-  color: var(--muted);
+
+
+/* =========================================================
+   Hero
+   ========================================================= */
+
+.hero {
+  margin-bottom: 12px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+
+  font-size: 14px;
+  letter-spacing: 0.4px;
+
+  color: #817993;
+}
+
+.hero h1 {
+  margin: 0;
+
+  font-size: clamp(
+    32px,
+    5vw,
+    54px
+  );
+
+  line-height: 1.05;
+
+  color: #09070d;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+
+  font-size: 17px;
+
+  color: #6d657c;
+}
+
+
+/* =========================================================
+   Controls
+   ========================================================= */
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 8px;
+  flex-wrap: wrap;
+
+  margin: 12px 0;
+}
+
+.controls button {
+  min-width: 78px;
+
+  padding: 8px 14px;
+
+  border: 1px solid #aaa4b5;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #15121a;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background 0.12s ease;
+}
+
+.controls button:hover:not(:disabled) {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 4px 10px
+    rgba(0, 0, 0, 0.10);
+}
+
+.controls button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.controls button:disabled {
+  color: #aaa6b0;
+  background: #efedf2;
+  border-color: #d7d4db;
+
+  cursor: not-allowed;
+}
+
+.primary-button {
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   Status
+   ========================================================= */
+
+.status-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(5, minmax(100px, 1fr));
+
+  gap: 8px;
+
+  margin: 12px 0 16px;
+}
+
+.status-card {
+  min-height: 58px;
+
+  padding: 8px 6px;
+
+  border: 1px solid #e1dee7;
+  border-radius: 10px;
+
+  background: #faf9fc;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.status-label {
   font-size: 12px;
-}
-.mx-dot{
-  width:10px;height:10px;border-radius:99px;background:var(--accent);
-  box-shadow:0 0 0 3px rgba(40,209,124,.18);
+
+  color: #888194;
+
+  margin-bottom: 2px;
 }
 
-/* controls */
-.mx-controls{
-  margin-top:16px;
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-}
-.mx-btn{
-  appearance:none;
-  border:1px solid rgba(255,255,255,.16);
-  background: rgba(255,255,255,.06);
-  color:var(--text);
-  padding:10px 12px;
-  border-radius:12px;
-  cursor:pointer;
-  font-weight:700;
-  transition: transform .06s ease, background .15s ease, border-color .15s ease;
-}
-.mx-btn:hover{ background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.22); }
-.mx-btn:active{ transform: translateY(1px); }
-.mx-btn.primary{
-  background: linear-gradient(180deg, rgba(40,209,124,.95), rgba(40,209,124,.65));
-  border-color: rgba(40,209,124,.85);
-  color:#042012;
-}
-.mx-btn.danger{
-  background: rgba(255,90,107,.12);
-  border-color: rgba(255,90,107,.35);
+.status-card strong {
+  font-size: 17px;
+
+  color: #2d2836;
 }
 
-/* table */
-.mx-table{
-  margin-top:16px;
-  border-radius:18px;
-  background: rgba(0,0,0,.18);
-  border: 1px solid rgba(255,255,255,.10);
-  box-shadow: var(--shadow);
-  padding:16px;
-  position:relative;
-  overflow:hidden;
+
+/* =========================================================
+   Table Area
+   ========================================================= */
+
+.table-area {
+  display: grid;
+
+  grid-template-columns:
+    1fr 1.35fr 1fr;
+
+  gap: 14px;
+
+  align-items: stretch;
+
+  margin-top: 8px;
 }
-.mx-felt{
-  position:absolute; inset:-2px;
+
+
+/* =========================================================
+   Player / BOT / Board
+   ========================================================= */
+
+.hand-section,
+.board-section {
+  min-height: 150px;
+
+  padding: 8px;
+
+  border: 1px solid #e0dde6;
+  border-radius: 16px;
+
+  background: #fbfafd;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-section {
   background:
-    radial-gradient(800px 400px at 50% 40%, rgba(40,209,124,.16), transparent 60%),
-    radial-gradient(700px 360px at 20% 70%, rgba(80,140,255,.12), transparent 55%),
-    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
-  filter: blur(0px);
-}
-.mx-grid{
-  position:relative;
-  display:grid;
-  grid-template-columns: 1.1fr .9fr;
-  gap:14px;
-}
-@media (max-width: 900px){
-  .mx-grid{ grid-template-columns: 1fr; }
+    linear-gradient(
+      180deg,
+      #f4f1f8,
+      #faf9fc
+    );
 }
 
-/* panels */
-.mx-panel{
-  border-radius:16px;
-  background: rgba(0,0,0,.35);
-  border:1px solid rgba(255,255,255,.12);
-  padding:12px 12px;
-  min-height: 220px;
+.hand-section h2,
+.board-section h2 {
+  margin: 0 0 10px;
+
+  font-size: 22px;
+
+  color: #0d0a11;
 }
-.mx-panel h3{
-  margin:0 0 8px;
-  font-size: 13px;
-  color: var(--muted);
+
+
+/* =========================================================
+   Cards
+   ========================================================= */
+
+.cards {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  min-height: 72px;
+}
+
+.playing-card {
+  width: 48px;
+  height: 68px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: #ffffff;
+
+  border: 1px solid #c9c4d0;
+  border-radius: 8px;
+
+  box-shadow:
+    0 3px 8px
+    rgba(0, 0, 0, 0.08);
+
+  font-size: 21px;
+  font-weight: 700;
+
+  color: #1d1a22;
+}
+
+.red-card {
+  color: #c52f43;
+}
+
+.card-back {
+  color: #ffffff;
+
+  border-color: #5a4d78;
+
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #6b5b91,
+      #6b5b91 7px,
+      #7b6ca2 7px,
+      #7b6ca2 14px
+    );
+}
+
+.placeholder {
+  color: #a49ead;
+  font-size: 15px;
+}
+
+
+/* =========================================================
+   Hand Result
+   ========================================================= */
+
+.hand-result {
+  margin-top: 8px;
+
+  min-height: 22px;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  color: #665e76;
+}
+
+
+/* =========================================================
+   Result
+   ========================================================= */
+
+.result-section {
+  margin-top: 12px;
+
+  padding: 10px 14px;
+
+  border-radius: 12px;
+
+  background: #f6f3fa;
+}
+
+.result-section h2 {
+  margin: 0 0 4px;
+
+  font-size: 19px;
+
+  color: #18141e;
+}
+
+.winner-result {
+  min-height: 26px;
+
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing:.3px;
-}
-.mx-pre{
-  margin:0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  font-size: 12px;
-  line-height: 1.4;
-  color: #d7e6ff;
-  white-space: pre-wrap;
+
+  color: #342947;
 }
 
-/* cards */
-.mx-cards{
-  display:grid;
-  grid-template-columns: 1fr;
-  gap:10px;
-}
-.mx-card{
-  border-radius:14px;
-  padding:10px 12px;
-  background: rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.12);
-}
-.mx-card .row{
-  display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
-  font-size:12px; color: var(--muted);
-}
-.mx-card .name{
-  font-size:14px;
-  font-weight:900;
-  color: var(--text);
-}
-.mx-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:4px 8px;
-  border-radius:999px;
-  border:1px solid rgba(255,255,255,.14);
-  background: rgba(0,0,0,.20);
-  font-size:12px;
-  color: var(--muted);
-}
-.mx-pill.ok{ border-color: rgba(40,209,124,.35); color:#b7ffd9; }
-.mx-pill.warn{ border-color: rgba(255,204,102,.35); color:#ffe7b0; }
 
-/* small helper */
-.mx-note{
-  margin-top:10px;
-  font-size:12px;
-  color: var(--muted);
+/* =========================================================
+   Message
+   ========================================================= */
+
+.message {
+  margin: 10px 0 0;
+
+  min-height: 24px;
+
+  font-size: 15px;
+
+  color: #70677e;
+}
+
+
+/* =========================================================
+   Tablet
+   ========================================================= */
+
+@media (max-width: 800px) {
+
+  .app-shell {
+    padding: 10px;
+  }
+
+  .poker-panel {
+    padding: 14px;
+  }
+
+  .status-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .table-area {
+    grid-template-columns: 1fr;
+  }
+
+  .hand-section,
+  .board-section {
+    min-height: 150px;
+  }
+}
+
+
+/* =========================================================
+   Small Screen
+   ========================================================= */
+
+@media (max-width: 520px) {
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  .controls {
+    gap: 5px;
+  }
+
+  .controls button {
+    min-width: 65px;
+
+    padding: 7px 9px;
+  }
+
+  .status-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .playing-card {
+    width: 42px;
+    height: 60px;
+
+    font-size: 18px;
+  }
+}
+/* ========================================
+   Game Selector
+======================================== */
+
+.game-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 16px;
+  flex-wrap: wrap;
+  font-size: 18px;
+  color: #6b6375;
+}
+
+.game-selector label {
+  font-weight: 600;
+}
+
+.game-selector select {
+  min-width: min(190px, 100%);
+  max-width: 100%;
+  padding: 8px 36px 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: #08060d;
+  background: #ffffff;
+  border: 1px solid #d8d4df;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.game-selector select:focus {
+  outline: 2px solid rgba(170, 59, 255, 0.25);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   2-7 Triple Draw
+   捨てるカードの選択表示
+   ========================================= */
+
+.playing-card.discard-selected {
+  transform: translateY(-12px);
+  outline: 3px solid #7c3aed;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
+}
+
+button.playing-card {
+  padding: 0;
+  cursor: pointer;
+}
+
+button.playing-card:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+.table-rules { margin: 12px 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+#betAmount { width: 105px; padding: 8px; font: inherit; border: 1px solid #aaa4b5; border-radius: 8px; }
+#betInputLabel { font-size: 13px; }
+.playing-card.exposed-card { border: 2px solid #b58525; }
+.board-section[hidden] { display: none; }
+.table-area.private-table { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 800px) {
+  .table-area.private-table { grid-template-columns: 1fr; }
 }

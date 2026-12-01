@@ -1,0 +1,41 @@
+﻿import assert from 'node:assert/strict';
+import { readdir, readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { createPagesPreview } from './pages-preview.mjs';
+
+const root=path.resolve('dist');
+async function walk(dir){const files=[];for(const item of await readdir(dir,{withFileTypes:true})){const full=path.join(dir,item.name);if(item.isDirectory())files.push(...await walk(full));else files.push(path.relative(root,full).replaceAll('\\','/'));}return files;}
+const files=await walk(root);
+assert.ok(files.includes('poker/index.html'));
+assert.ok(files.includes('_redirects'));
+const preserved = ['index.html', 'ja/index.html', 'assets/main-CQ0sSyS_.js'];
+for (const file of preserved) {
+  assert.ok(files.includes(file), file);
+  assert.deepEqual(await readFile(path.join(root, file)), await readFile(path.join('deploy/pages/landing', file)));
+}
+for(const file of files){
+  assert.ok(file==='_redirects'||preserved.includes(file)||file==='poker/index.html'||file==='poker/404.html'||/^poker\/(favicon|icons)\.svg$/.test(file)||/^poker\/assets\/[\w.-]+\.(js|css)$/.test(file),`Unexpected deployed file: ${file}`);
+  assert.ok(!/(backup|tests?|node_modules|\.map$|\.env|package\.json|vite\.config)/i.test(file),`Development file leaked: ${file}`);
+}
+const html=await readFile(path.join(root,'poker/index.html'),'utf8');
+assert.ok(html.includes('/poker/assets/'));assert.ok(html.includes('/poker/favicon.svg'));assert.ok(!html.includes('/src/'));
+const redirects=await readFile(path.join(root,'_redirects'),'utf8');
+assert.deepEqual(redirects.trim().split(/\r?\n/), ['/poker /poker/ 308', '/ja /ja/ 308']);
+const server=await createPagesPreview();const base=`http://127.0.0.1:${server.httpServer.address().port}`;
+try{
+  for (const route of ['/poker', '/ja']) {
+    const response = await fetch(base + route + '?heads-up=1', { redirect: 'manual' });
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), route + '/?heads-up=1');
+  }
+  for (const [route, file] of [['/', 'index.html'], ['/ja/', 'ja/index.html']]) {
+    const page = await fetch(base + route);
+    assert.equal(page.status, 200);
+    assert.deepEqual(Buffer.from(await page.arrayBuffer()), await readFile(path.join(root, file)));
+  }
+  for(const endpoint of ['/poker','/poker/','/poker/?heads-up=1']){const page=await fetch(base+endpoint);assert.equal(page.status,200);assert.equal(await page.text(),html);}
+  for(const file of files.filter(f=>f!=='_redirects')){const asset=await fetch(base+'/'+file);assert.equal(asset.status,200);assert.equal((await asset.arrayBuffer()).byteLength,(await stat(path.join(root,file))).size);}
+  for(const endpoint of ['/poker/assets/missing.js','/src/game.js','/poker/src/game.js','/backups/','/tests/','/node_modules/','/_redirects'])assert.equal((await fetch(base+endpoint)).status,404,endpoint);
+  await mkdir('artifacts',{recursive:true});await writeFile('artifacts/pages-package-check.json',JSON.stringify({passed:true,base:'/poker/',files,totalBytes:(await Promise.all(files.map(async f=>(await stat(path.join(root,f))).size))).reduce((a,b)=>a+b,0),checked:['file allowlist','no source/tests/backups/maps','HTML base','redirect and query','direct/reload entry','every static file','unknown paths 404']},null,2));
+  console.log(`Pages package verified: ${files.length} files; /poker, /poker/, query, assets and 404 all passed.`);
+}finally{await new Promise(resolve=>server.httpServer.close(resolve));}
