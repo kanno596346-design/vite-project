@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "verify:pages": "node scripts/verify-pages.mjs",
+    "check:site": "node --use-system-ca scripts/check-site.mjs",
     "preview": "node scripts/pages-preview.mjs"
   },
   "devDependencies": {

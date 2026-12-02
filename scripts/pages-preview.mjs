@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 export async function createPagesPreview({port=0,host='127.0.0.1'}={}) {
   const root=path.resolve('dist');
-  const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
+  const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.jpg':'image/jpeg'};
   const httpServer=createServer(async(req,res)=>{
     try {
       const url=new URL(req.url,'http://localhost');
