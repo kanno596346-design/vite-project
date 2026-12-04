@@ -1,6 +1,6 @@
 import { GAME_RULES } from './gameRules.js';
 
-// Phase 1 has no browser registration, persistence, or external transport.
+// Only predefined game identifiers and result categories reach the transport.
 export function createPokerEvents({ mode, hasConsent = () => false, send = () => {} } = {}) {
   if (!['six_seat', 'heads_up'].includes(mode)) throw new TypeError('Unknown table mode');
   let activeGame = null;

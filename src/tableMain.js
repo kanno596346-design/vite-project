@@ -1,7 +1,8 @@
-﻿import './table.css';
+import './table.css';
 import { GAME_RULES, rulesDescription } from './gameRules.js';
 import { createTable, startHand, getNextHandPlan, act, legalActions, finished, pots } from './tableEngine.js';
 import { botStep } from './tableBot.js';
+import { pokerAnalytics } from './ga4.js';
 
 const $=id=>document.getElementById(id);
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -72,6 +73,9 @@ function renderActions() {
 }
 function sound(){if(!settings.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;const context=new Audio(),osc=context.createOscillator(),gain=context.createGain();osc.connect(gain);gain.connect(context.destination);gain.gain.value=0.025;osc.frequency.value=500;osc.start();gain.gain.exponentialRampToValueAtTime(0.001,context.currentTime+0.07);osc.stop(context.currentTime+0.08);osc.onended=()=>context.close();}catch{}}
 function render(){
+  if (table.street === 'showdown' || table.street === 'folded') {
+    pokerAnalytics.end(table.street === 'folded' ? 'fold' : 'showdown');
+  }
   const key=`${table.handNumber}:${table.street}:${table.turn}:${table.events.length}`;if(key!==lastTurn){turnStarted=Date.now();lastTurn=key;}
   document.documentElement.classList.toggle('no-animation',!settings.animation);document.documentElement.classList.toggle('four-color',settings.fourColor);document.documentElement.classList.toggle('large-cards',settings.cardSize==='large');
   renderSeats();renderCenter();renderActions();schedule();
@@ -85,10 +89,10 @@ function renderRotation(){
   const plan=getNextHandPlan(table,$('game-select').value);
   $('rotationInfo').textContent=table.mixed?`MIXED · ${table.rotationHands}/${plan.handsPerGame} hands · NEXT: ${GAME_RULES[plan.gameType].name}`:'Single game';
 }
-function next(){if(startHand(table,$('game-select').value)){$('game-select').value=table.gameType;sound();}render();}
+function next(){if(startHand(table,$('game-select').value)){$('game-select').value=table.gameType;pokerAnalytics.start(table.gameType);sound();}render();}
 function action(name,amount){if(act(table,0,name,amount)){sound();render();}}
 $('newGame').addEventListener('click',next);
-$('restartMatch').addEventListener('click',()=>{if(!finished(table))return;const type=$('game-select').value,{mixed,handsPerGame}=table;table=createTable({count:Number($('seatCount').value)});Object.assign(table,{mixed,handsPerGame});window.tableState=table;startHand(table,type);$('game-select').value=table.gameType;render();});
+$('restartMatch').addEventListener('click',()=>{if(!finished(table))return;const type=$('game-select').value,{mixed,handsPerGame}=table;table=createTable({count:Number($('seatCount').value)});Object.assign(table,{mixed,handsPerGame});window.tableState=table;if(startHand(table,type))pokerAnalytics.start(table.gameType);$('game-select').value=table.gameType;render();});
 $('checkButton').addEventListener('click',()=>action('check'));$('foldButton').addEventListener('click',()=>action('fold'));$('callButton').addEventListener('click',()=>action(table.street==='wager'?'deal':'call',table.street==='wager'?Number($('betAmount').value):undefined));
 $('raiseButton').addEventListener('click',()=>action('raise',legalActions(table,0).rule==='FL'?legalActions(table,0).min:Number($('betAmount').value)));
 $('bigBetButton').addEventListener('click',()=>action('raise',legalActions(table,0).bigRaiseTo));$('drawButton').addEventListener('click',()=>action('draw',[...table.selected]));

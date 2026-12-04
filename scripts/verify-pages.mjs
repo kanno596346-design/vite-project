@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { readdir, readFile, stat, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createPagesPreview } from './pages-preview.mjs';
@@ -8,7 +8,7 @@ async function walk(dir){const files=[];for(const item of await readdir(dir,{wit
 const files=await walk(root);
 assert.ok(files.includes('poker/index.html'));
 assert.ok(files.includes('_redirects'));
-const preserved = ['index.html', 'ja/index.html', 'assets/main-CQ0sSyS_.js', 'robots.txt', 'sitemap.xml', 'assets/poker-share.jpg', 'privacy/index.html', 'ja/privacy/index.html'];
+const preserved = ['index.html', 'ja/index.html', 'assets/main-CQ0sSyS_.js', 'robots.txt', 'sitemap.xml', 'assets/poker-share.jpg', 'privacy/index.html', 'ja/privacy/index.html', 'terms/index.html', 'ja/terms/index.html'];
 for (const file of preserved) {
   assert.ok(files.includes(file), file);
   assert.deepEqual(await readFile(path.join(root, file)), await readFile(path.join('deploy/pages/landing', file)));

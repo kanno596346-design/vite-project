@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta name="referrer" content="no-referrer">
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,11 +27,13 @@
     <div id="app"></div>
     <details id="analyticsPreferences">
       <summary>Privacy and analytics preferences</summary>
-      <p>Optional analytics is off in this version. Your preference is saved only in this browser.</p>
-      <p><a href="/privacy/">Privacy policy draft</a> · <a href="/ja/privacy/" lang="ja">プライバシーポリシー案</a></p>
-      <button type="button" data-analytics-choice="granted">Allow optional analytics</button>
-      <button type="button" data-analytics-choice="denied">Decline or withdraw</button>
+      <p>Optional analytics uses cookies only if enabled and you allow it. You can decline or withdraw any time here.</p>
+      <p lang="ja">任意のアクセス解析は、機能が有効で、かつ許可した場合にのみCookieを使用します。ここでいつでも拒否・撤回できます。</p>
+      <p><a href="/privacy/">Privacy policy draft</a> · <a href="/ja/privacy/" lang="ja">プライバシーポリシー案</a> · <a href="/terms/">Terms of use</a> · <a href="/ja/terms/" lang="ja">利用規約</a></p>
+      <button type="button" data-analytics-choice="granted">Allow optional analytics / 許可</button>
+      <button type="button" data-analytics-choice="denied">Decline or withdraw / 拒否・撤回</button>
       <p role="status" data-consent-status></p>
+      <p><a href="mailto:support@mixtable.io">Contact / お問い合わせ</a></p>
     </details>
     <script type="module" src="/src/boot.js"></script>
   </body>
