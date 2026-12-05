@@ -2,27 +2,21 @@ import { createAnalyticsConsent, mountAnalyticsConsent, analyticsPreferenceKey }
 import { createPokerEvents } from './analytics-events.js';
 
 const measurementId = 'G-Q35S246DX1';
+const productionEnabled = false;
 const mockEnabled = import.meta.env.VITE_MIXTABLE_GA4_MOCK === '1'
   && ['127.0.0.1', 'localhost'].includes(location.hostname);
-const pageTitles = new Map([
-  ['/', 'MIXTABLE'],
-  ['/ja/', 'MIXTABLE 日本語'],
-  ['/poker/', 'MIXTABLE Poker'],
-]);
-const pageTitle = pageTitles.get(location.pathname);
-const enabled = Boolean(pageTitle) && (mockEnabled || location.origin === 'https://mixtable.io');
+const enabled = mockEnabled || (productionEnabled && location.origin === 'https://mixtable.io');
 const disableKey = `ga-disable-${measurementId}`;
 const key = enabled ? analyticsPreferenceKey : 'mixtable-analytics-draft-preference';
 const consent = createAnalyticsConsent(() => window.localStorage, key);
 const page = {
-  page_location: 'https://mixtable.io' + location.pathname,
-  page_title: pageTitle,
+  page_location: 'https://mixtable.io/poker/',
+  page_title: 'MIXTABLE Poker',
   page_referrer: '',
   ignore_referrer: true,
 };
 let script;
 let ready = false;
-let initialized = false;
 
 function command(...params) {
   // gtag expects each entry to be an arguments object.
@@ -46,7 +40,7 @@ function clearAnalyticsCookies() {
   for (const entry of document.cookie.split(';')) {
     const name = entry.trim().split('=')[0];
     if (!/^_ga(?:_[A-Z0-9]+)?$/i.test(name)) continue;
-    for (const path of ['/', '/ja', '/ja/', '/poker', '/poker/']) {
+    for (const path of ['/', '/poker', '/poker/']) {
       document.cookie = `${name}=; Max-Age=0; Path=${path}`;
       if (location.hostname === 'mixtable.io') {
         document.cookie = `${name}=; Max-Age=0; Path=${path}; Domain=mixtable.io`;
@@ -91,7 +85,7 @@ function sync() {
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_domain: 'none',
-      cookie_path: '/',
+      cookie_path: '/poker/',
     });
     ready = true;
     send('page_view', {});
@@ -104,8 +98,6 @@ function sync() {
 }
 
 export function setupAnalytics(panel) {
-  if (!panel || initialized) return;
-  initialized = true;
   window[disableKey] = true;
   mountAnalyticsConsent(panel, () => window.localStorage, { consent, enabled, key, onChange: sync });
   window.addEventListener('pageshow', sync);

@@ -9,17 +9,9 @@ const files=await walk(root);
 assert.ok(files.includes('poker/index.html'));
 assert.ok(files.includes('_redirects'));
 const preserved = ['index.html', 'ja/index.html', 'assets/main-CQ0sSyS_.js', 'robots.txt', 'sitemap.xml', 'assets/poker-share.jpg', 'privacy/index.html', 'ja/privacy/index.html', 'terms/index.html', 'ja/terms/index.html'];
-const pokerHtml = await readFile(path.join(root, 'poker/index.html'), 'utf8');
-const browserEntry = pokerHtml.match(/<script\s+type="module"[^>]*\bsrc="([^"]+)"/)?.[1];
-assert.ok(browserEntry?.startsWith('/poker/assets/'));
-assert.ok(files.includes(browserEntry.slice(1)));
 for (const file of preserved) {
   assert.ok(files.includes(file), file);
-  const source = await readFile(path.join('deploy/pages/landing', file));
-  const expected = ['index.html', 'ja/index.html'].includes(file)
-    ? Buffer.from(source.toString('utf8').replace('__MIXTABLE_BOOT__', browserEntry))
-    : source;
-  assert.deepEqual(await readFile(path.join(root, file)), expected);
+  assert.deepEqual(await readFile(path.join(root, file)), await readFile(path.join('deploy/pages/landing', file)));
 }
 for(const file of files){
   assert.ok(file==='_redirects'||preserved.includes(file)||file==='poker/index.html'||file==='poker/404.html'||/^poker\/(favicon|icons)\.svg$/.test(file)||/^poker\/assets\/[\w.-]+\.(js|css)$/.test(file),`Unexpected deployed file: ${file}`);

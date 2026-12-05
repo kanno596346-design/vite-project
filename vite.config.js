@@ -1,5 +1,5 @@
-import { defineConfig } from 'vite';
-import { cp, mkdir, readdir, rename, copyFile, readFile, writeFile } from 'node:fs/promises';
+﻿import { defineConfig } from 'vite';
+import { cp, mkdir, readdir, rename, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 
 function pagesSubdirectory() {
@@ -15,15 +15,6 @@ function pagesSubdirectory() {
       await mkdir(poker,{recursive:true});
       for(const entry of entries)if(entry!=='poker')await rename(path.join(output,entry),path.join(poker,entry));
       await cp('deploy/pages/landing', output, { recursive: true });
-      const pokerHtml = await readFile(path.join(poker, 'index.html'), 'utf8');
-      const entry = pokerHtml.match(/<script\s+type="module"[^>]*\bsrc="([^"]+)"/)?.[1];
-      if (!entry?.startsWith('/poker/assets/')) throw new Error('Missing browser entry for landing analytics');
-      for (const file of ['index.html', 'ja/index.html']) {
-        const destination = path.join(output, file);
-        const html = await readFile(destination, 'utf8');
-        if (!html.includes('__MIXTABLE_BOOT__')) throw new Error('Missing analytics entry in ' + file);
-        await writeFile(destination, html.replace('__MIXTABLE_BOOT__', entry));
-      }
       await copyFile('deploy/pages/_redirects',path.join(output,'_redirects'));
       for (const icon of ['favicon.svg', 'icons.svg']) {
         await copyFile(path.join('public', icon), path.join(poker, icon));
