@@ -2,21 +2,29 @@ import { createAnalyticsConsent, mountAnalyticsConsent, analyticsPreferenceKey }
 import { createPokerEvents } from './analytics-events.js';
 
 const measurementId = 'G-Q35S246DX1';
-const productionEnabled = false;
 const mockEnabled = import.meta.env.VITE_MIXTABLE_GA4_MOCK === '1'
   && ['127.0.0.1', 'localhost'].includes(location.hostname);
-const enabled = mockEnabled || (productionEnabled && location.origin === 'https://mixtable.io');
+const pageTitles = new Map([
+  ['/', 'MIXTABLE'],
+  ['/ja/', 'MIXTABLE 日本語'],
+  ['/poker/', 'MIXTABLE Poker'],
+]);
+const pageTitle = pageTitles.get(location.pathname);
+const enabled = Boolean(pageTitle) && (mockEnabled || location.origin === 'https://mixtable.io');
 const disableKey = `ga-disable-${measurementId}`;
 const key = enabled ? analyticsPreferenceKey : 'mixtable-analytics-draft-preference';
 const consent = createAnalyticsConsent(() => window.localStorage, key);
 const page = {
-  page_location: 'https://mixtable.io/poker/',
-  page_title: 'MIXTABLE Poker',
+  page_location: 'https://mixtable.io' + location.pathname,
+  page_title: pageTitle,
   page_referrer: '',
   ignore_referrer: true,
 };
 let script;
 let ready = false;
+let initialized = false;
+let configurationQueued = false;
+let pageViewSent = false;
 
 function command(...params) {
   // gtag expects each entry to be an arguments object.
@@ -40,7 +48,7 @@ function clearAnalyticsCookies() {
   for (const entry of document.cookie.split(';')) {
     const name = entry.trim().split('=')[0];
     if (!/^_ga(?:_[A-Z0-9]+)?$/i.test(name)) continue;
-    for (const path of ['/', '/poker', '/poker/']) {
+    for (const path of ['/', '/ja', '/ja/', '/poker', '/poker/']) {
       document.cookie = `${name}=; Max-Age=0; Path=${path}`;
       if (location.hostname === 'mixtable.io') {
         document.cookie = `${name}=; Max-Age=0; Path=${path}; Domain=mixtable.io`;
@@ -49,21 +57,48 @@ function clearAnalyticsCookies() {
   }
 }
 
+function queueConfiguration() {
+  if (configurationQueued) return;
+  configurationQueued = true;
+  window.dataLayer = window.dataLayer || [];
+  command('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  });
+  const config = {
+    ...page,
+    send_page_view: false,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    cookie_domain: 'none',
+    cookie_path: '/',
+  };
+  // Suppress tag-level automatic page views and set safe URL defaults before gtag starts.
+  command('set', config);
+  command('js', new Date());
+  command('config', measurementId, config);
+}
+
 function sync() {
   if (!enabled || !consent.hasConsent()) {
     window[disableKey] = true;
     pokerAnalytics.reset();
-    if (!ready) {
-      script?.remove();
-      script = undefined;
-    }
     if (enabled) clearAnalyticsCookies();
     return;
   }
   window[disableKey] = false;
+  if (ready) {
+    if (!pageViewSent) {
+      pageViewSent = true;
+      send('page_view', {});
+    }
+    return;
+  }
   if (script) return;
 
-  window.dataLayer = window.dataLayer || [];
+  queueConfiguration();
   const tag = document.createElement('script');
   tag.async = true;
   tag.referrerPolicy = 'no-referrer';
@@ -71,24 +106,9 @@ function sync() {
     ? `/__mixtable_ga4_mock.js?id=${measurementId}`
     : `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
   tag.addEventListener('load', () => {
-    if (script !== tag || !consent.hasConsent() || window[disableKey]) return;
-    command('consent', 'default', {
-      analytics_storage: 'granted',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-    });
-    command('js', new Date());
-    command('config', measurementId, {
-      ...page,
-      send_page_view: false,
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
-      cookie_domain: 'none',
-      cookie_path: '/poker/',
-    });
+    if (script !== tag) return;
     ready = true;
-    send('page_view', {});
+    sync();
   });
   tag.addEventListener('error', () => {
     if (script === tag) { tag.remove(); script = undefined; }
@@ -98,6 +118,8 @@ function sync() {
 }
 
 export function setupAnalytics(panel) {
+  if (!panel || initialized) return;
+  initialized = true;
   window[disableKey] = true;
   mountAnalyticsConsent(panel, () => window.localStorage, { consent, enabled, key, onChange: sync });
   window.addEventListener('pageshow', sync);

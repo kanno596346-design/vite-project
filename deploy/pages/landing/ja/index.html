@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
+    <meta name="referrer" content="no-referrer" />
   <title>無料のミックスポーカー練習 | MIXTABLE</title>
 
   <!-- SEO -->
@@ -93,5 +94,13 @@
     © MIXTABLE
     <a href="/ja/privacy/">プライバシーポリシー</a> · <a href="/ja/terms/">利用規約</a> · <a href="mailto:support@mixtable.io">お問い合わせ</a>
   </footer>
+  <details id="analyticsPreferences">
+    <summary>プライバシーとアクセス解析の設定</summary>
+    <p>許可した場合にのみ、Google AnalyticsのCookieを使ってサイトの閲覧やポーカー練習の利用状況を測定します。ここでいつでも拒否・撤回できます。<a href="/ja/privacy/">プライバシーポリシー</a></p>
+    <button type="button" data-analytics-choice="granted">任意のアクセス解析を許可</button>
+    <button type="button" data-analytics-choice="denied">拒否・撤回</button>
+    <p role="status" data-consent-status></p>
+  </details>
+  <script type="module" src="__MIXTABLE_BOOT__"></script>
 </body>
 </html>
