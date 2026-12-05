@@ -23,6 +23,8 @@ const page = {
 let script;
 let ready = false;
 let initialized = false;
+let configurationQueued = false;
+let pageViewSent = false;
 
 function command(...params) {
   // gtag expects each entry to be an arguments object.
@@ -55,21 +57,48 @@ function clearAnalyticsCookies() {
   }
 }
 
+function queueConfiguration() {
+  if (configurationQueued) return;
+  configurationQueued = true;
+  window.dataLayer = window.dataLayer || [];
+  command('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  });
+  const config = {
+    ...page,
+    send_page_view: false,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    cookie_domain: 'none',
+    cookie_path: '/',
+  };
+  // Suppress tag-level automatic page views and set safe URL defaults before gtag starts.
+  command('set', config);
+  command('js', new Date());
+  command('config', measurementId, config);
+}
+
 function sync() {
   if (!enabled || !consent.hasConsent()) {
     window[disableKey] = true;
     pokerAnalytics.reset();
-    if (!ready) {
-      script?.remove();
-      script = undefined;
-    }
     if (enabled) clearAnalyticsCookies();
     return;
   }
   window[disableKey] = false;
+  if (ready) {
+    if (!pageViewSent) {
+      pageViewSent = true;
+      send('page_view', {});
+    }
+    return;
+  }
   if (script) return;
 
-  window.dataLayer = window.dataLayer || [];
+  queueConfiguration();
   const tag = document.createElement('script');
   tag.async = true;
   tag.referrerPolicy = 'no-referrer';
@@ -77,24 +106,9 @@ function sync() {
     ? `/__mixtable_ga4_mock.js?id=${measurementId}`
     : `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
   tag.addEventListener('load', () => {
-    if (script !== tag || !consent.hasConsent() || window[disableKey]) return;
-    command('consent', 'default', {
-      analytics_storage: 'granted',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-    });
-    command('js', new Date());
-    command('config', measurementId, {
-      ...page,
-      send_page_view: false,
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
-      cookie_domain: 'none',
-      cookie_path: '/',
-    });
+    if (script !== tag) return;
     ready = true;
-    send('page_view', {});
+    sync();
   });
   tag.addEventListener('error', () => {
     if (script === tag) { tag.remove(); script = undefined; }
