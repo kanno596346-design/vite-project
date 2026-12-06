@@ -29,3 +29,31 @@
     overflow-wrap: anywhere;
   }
 }
+
+#rulesDialog {
+  max-width: 720px;
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-color: #586b5e;
+  background: linear-gradient(150deg, #182a24, #111820 60%);
+}
+#rulesDialog .dialog-title { gap: 12px; }
+#rulesDialog .dialog-title h2 { margin: 0; color: var(--gold); }
+.rules-languages { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.rules-languages [aria-pressed="true"] { color: #1a2027; background: var(--gold); border-color: var(--gold); }
+.rules-languages [aria-pressed="true"]:hover { color: #1a2027; background: #f1d19d; }
+#rulesText h3 { margin: 0; font-size: 1.35rem; }
+.rules-objective { margin: 4px 0 18px; color: #b4d2c4; }
+#rulesText dl { display: grid; gap: 12px; margin: 0 0 14px; }
+#rulesText dl > div { padding: 10px 14px; border-left: 2px solid #466656; background: #202d2c; border-radius: 4px; }
+#rulesText dl > div:last-child { border-color: var(--gold); }
+#rulesText dt { color: var(--gold); font-weight: 700; }
+#rulesText dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.rules-pot-note { color: #b4c7c0; }
+@media (max-width: 650px) {
+  #rulesDialog { padding: 16px; font-size: 14px; }
+  #rulesDialog .dialog-title button, .rules-languages button { min-height: 44px; }
+  #rulesText dl > div { padding: 8px 10px; }
+}
