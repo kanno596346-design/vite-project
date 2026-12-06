@@ -33,8 +33,8 @@ try {
         else await page.goto(base + path);
         await expect(page.locator('html')).toHaveAttribute('lang', lang);
         await expect(page.locator('h1')).toHaveCount(1);
-        await expect(page.locator('article h3')).toHaveCount(5);
-        await expect(page.locator('article h2')).toHaveCount(2);
+        await expect(page.locator('article > section:not(.first-hand) h3')).toHaveCount(5);
+        await expect(page.locator('article > section:not(.first-hand) h2')).toHaveCount(2);
         await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', origin + path);
         await expect(page.locator('link[hreflang=en]')).toHaveAttribute('href', origin + href('en', game));
         await expect(page.locator('link[hreflang=ja]')).toHaveAttribute('href', origin + href('ja', game));
@@ -57,6 +57,25 @@ try {
         const cardNotation = page.locator('article .notranslate[translate=no]');
         assert.ok(await cardNotation.count());
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const firstHand = page.locator('#first-hand');
+        const hasFirstHand = game === '2-7-triple-draw';
+        await expect(firstHand).toHaveCount(hasFirstHand ? 1 : 0);
+        if (hasFirstHand) {
+          await page.locator('a[href="#first-hand"]').click();
+          await expect(page).toHaveURL(base + path + '#first-hand');
+          await expect(firstHand.getByRole('heading', { level: 2 })).toHaveText(lang === 'ja' ? '\u6700\u521d\u306e1\u30cf\u30f3\u30c9' : 'Your first hand');
+          await expect(firstHand.locator('ol > li')).toHaveCount(4);
+          const images = firstHand.locator('img');
+          await expect(images).toHaveCount(3);
+          for (const image of await images.all()) {
+            await image.scrollIntoViewIfNeeded();
+            await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+            const screen = width <= 600 ? '-mobile.png' : '-desktop.png';
+            assert.ok((await image.evaluate(img => img.currentSrc)).endsWith(screen));
+            assert.ok((await image.getAttribute('alt')).trim());
+          }
+          await expect(firstHand.locator('a.first-hand-practice')).toHaveAttribute('href', '/poker/?game=' + game);
+        }
         if (width === 320) {
           const symbols = await cardNotation.allTextContents();
           await page.evaluate(() => {
@@ -72,7 +91,7 @@ try {
           assert.deepEqual(await cardNotation.allTextContents(), symbols);
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         } else {
-          await page.locator('a.practice').click();
+          await page.locator(hasFirstHand ? 'a.first-hand-practice' : 'a.practice').click();
           await expect(page.locator('#game-select')).toHaveValue(game);
           await expect(page.locator('#gameName')).toHaveText(GAME_RULES[game].name);
           assert.equal(await page.evaluate(() => window.tableState.handNumber), 0);

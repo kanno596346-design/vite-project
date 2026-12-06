@@ -1,5 +1,6 @@
 ﻿import { GAME_RULES } from '../src/gameRules.js';
 import { getTableRules } from '../src/tableRulesContent.js';
+import { firstHandGuides, firstHandImageFiles } from './first-hand-guides.mjs';
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
@@ -79,9 +80,30 @@ export function addRulesToSitemap(xml) {
   return xml.replace('</urlset>', entries.join('\n') + '\n</urlset>');
 }
 
+function renderFirstHandGuide(game, guide, practiceUrl) {
+  const paragraph = text => '<p>' + cards(text).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>') + '</p>';
+  const steps = guide.steps.map(step => {
+    const image = '/assets/first-hand/' + game + '/' + step.image;
+    const figure = step.image ? `<figure><picture>
+      <source media="(max-width: 600px)" srcset="${image}-mobile.png" width="390" height="900">
+      <img src="${image}-desktop.png" width="1440" height="900" loading="lazy" decoding="async" alt="${escape(step.alt)}">
+    </picture></figure>` : '';
+    return '<li><h3>' + escape(step.title) + '</h3>' + step.paragraphs.map(paragraph).join('') + figure + '</li>';
+  });
+  return `<section id="first-hand" class="first-hand" aria-labelledby="first-hand-title">
+    <h2 id="first-hand-title">${escape(guide.title)}</h2>
+    <ol>${steps.join('')}</ol>
+    <h3>${escape(guide.exampleTitle)}</h3>
+    ${paragraph(guide.example)}
+    <a class="first-hand-practice" href="${practiceUrl}">${escape(guide.start)}</a>
+  </section>`;
+}
+
 function renderRulePage(game, lang) {
   const copy = practice[lang];
   const data = getTableRules(game, lang);
+  const guide = firstHandGuides[game]?.[lang];
+  const practiceUrl = '/poker/?game=' + game;
   const name = label(game, lang);
   const other = lang === 'ja' ? 'en' : 'ja';
   const url = site + href(game, lang);
@@ -124,8 +146,9 @@ function renderRulePage(game, lang) {
     <article>
       <h1>${escape(heading)}</h1>
       <p class="objective">${escape(data.objective)}</p>
-      <a class="practice" href="/poker/?game=${game}">${copy.play}</a>
-      <p>${copy.help}</p>
+      <a class="practice" href="${practiceUrl}">${copy.play}</a>
+      <p>${copy.help}</p>${guide ? `
+      <p><a href="#first-hand">${escape(guide.title)}</a></p>` : ''}
       <section>
         <h2>${copy.general}</h2>
         <p>${escape(general[lang][games.indexOf(game)])}</p>
@@ -137,7 +160,7 @@ function renderRulePage(game, lang) {
         <h2>${copy.house}</h2>
         ${[basics, flow, payouts].map(section).join('\n        ')}
         ${data.sidePots ? '<p>' + escape(data.sidePots) + '</p>' : ''}
-      </section>
+      </section>${guide ? '\n      ' + renderFirstHandGuide(game, guide, practiceUrl) : ''}
     </article>
     <nav aria-labelledby="related-rules"><h2 id="related-rules">${copy.index}</h2>${list(lang)}</nav>
   </main>
@@ -155,6 +178,11 @@ export async function writeRulePages(output) {
     }
   }
   await copyFile(new URL('./poker-rules.css', import.meta.url), join(output, 'assets/poker-rules.css'));
+  for (const file of firstHandImageFiles()) {
+    const destination = join(output, 'assets/first-hand', file);
+    await mkdir(dirname(destination), { recursive: true });
+    await copyFile(new URL('../deploy/pages/first-hand/' + file, import.meta.url), destination);
+  }
   const sitemap = join(output, 'sitemap.xml');
   await writeFile(sitemap, addRulesToSitemap(await readFile(sitemap, 'utf8')));
 }

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createPagesPreview } from './pages-preview.mjs';
 import { GAME_RULES } from '../src/gameRules.js';
 import { addRulesLinks, addRulesToSitemap } from './build-rule-pages.mjs';
+import { firstHandImageFiles } from './first-hand-guides.mjs';
 
 const root=path.resolve('dist');
 async function walk(dir){const files=[];for(const item of await readdir(dir,{withFileTypes:true})){const full=path.join(dir,item.name);if(item.isDirectory())files.push(...await walk(full));else files.push(path.relative(root,full).replaceAll('\\','/'));}return files;}
@@ -12,7 +13,8 @@ assert.ok(files.includes('poker/index.html'));
 assert.ok(files.includes('_redirects'));
 const preserved = ['index.html', 'ja/index.html', 'ja/404.html', 'assets/main-CQ0sSyS_.js', 'robots.txt', 'sitemap.xml', 'assets/poker-share.jpg', 'privacy/index.html', 'ja/privacy/index.html', 'terms/index.html', 'ja/terms/index.html'];
 const guides = Object.keys(GAME_RULES).flatMap(game => ['', 'ja/'].map(prefix => prefix + 'poker/rules/' + game + '/index.html'));
-for (const file of [...guides, 'assets/poker-rules.css']) assert.ok(files.includes(file), file);
+const guideImages = firstHandImageFiles().map(file => 'assets/first-hand/' + file);
+for (const file of [...guides, ...guideImages, 'assets/poker-rules.css']) assert.ok(files.includes(file), file);
 const pokerHtml = await readFile(path.join(root, 'poker/index.html'), 'utf8');
 const browserEntry = pokerHtml.match(/<script\s+type="module"[^>]*\bsrc="([^"]+)"/)?.[1];
 assert.ok(browserEntry?.startsWith('/poker/assets/'));
@@ -26,7 +28,7 @@ for (const file of preserved) {
   assert.deepEqual(await readFile(path.join(root, file)), expected);
 }
 for(const file of files){
-  assert.ok(file==='_redirects'||preserved.includes(file)||guides.includes(file)||file==='assets/poker-rules.css'||file==='poker/index.html'||['404.html', 'poker/404.html'].includes(file)||/^poker\/(favicon|icons)\.svg$/.test(file)||/^poker\/assets\/[\w.-]+\.(js|css)$/.test(file),`Unexpected deployed file: ${file}`);
+  assert.ok(file==='_redirects'||preserved.includes(file)||guides.includes(file)||guideImages.includes(file)||file==='assets/poker-rules.css'||file==='poker/index.html'||['404.html', 'poker/404.html'].includes(file)||/^poker\/(favicon|icons)\.svg$/.test(file)||/^poker\/assets\/[\w.-]+\.(js|css)$/.test(file),`Unexpected deployed file: ${file}`);
   assert.ok(!/(backup|tests?|node_modules|\.map$|\.env|package\.json|vite\.config)/i.test(file),`Development file leaked: ${file}`);
 }
 const html=await readFile(path.join(root,'poker/index.html'),'utf8');
