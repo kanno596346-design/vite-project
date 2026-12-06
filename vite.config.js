@@ -29,7 +29,9 @@ function pagesSubdirectory() {
       for (const icon of ['favicon.svg', 'icons.svg']) {
         await copyFile(path.join('public', icon), path.join(poker, icon));
       }
+      // A root-level 404 disables Cloudflare Pages' implicit SPA fallback.
       await copyFile('deploy/pages/404.html',path.join(poker,'404.html'));
+      await copyFile('deploy/pages/404.html', path.join(output, '404.html'));
       await writeRulePages(output);
     },
   };
