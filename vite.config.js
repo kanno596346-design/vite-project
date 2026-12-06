@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { cp, mkdir, readdir, rename, copyFile, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { addRulesLinks, writeRulePages } from './scripts/build-rule-pages.mjs';
 
 function pagesSubdirectory() {
   let output;
@@ -22,13 +23,14 @@ function pagesSubdirectory() {
         const destination = path.join(output, file);
         const html = await readFile(destination, 'utf8');
         if (!html.includes('__MIXTABLE_BOOT__')) throw new Error('Missing analytics entry in ' + file);
-        await writeFile(destination, html.replace('__MIXTABLE_BOOT__', entry));
+        await writeFile(destination, addRulesLinks(html.replace('__MIXTABLE_BOOT__', entry), file.startsWith('ja/') ? 'ja' : 'en'));
       }
       await copyFile('deploy/pages/_redirects',path.join(output,'_redirects'));
       for (const icon of ['favicon.svg', 'icons.svg']) {
         await copyFile(path.join('public', icon), path.join(poker, icon));
       }
       await copyFile('deploy/pages/404.html',path.join(poker,'404.html'));
+      await writeRulePages(output);
     },
   };
 }

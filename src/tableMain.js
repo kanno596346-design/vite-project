@@ -170,4 +170,9 @@ for (const id of ['rulesOpen', 'footerRulesOpen']) {
 $('historyOpen').addEventListener('click',()=>{$('historyContent').innerHTML=table.history.length?table.history.map(h=>`<details><summary>#${h.number} · ${escape(GAME_RULES[h.game].name)} · Pot ${number(h.pot)}</summary><p>Dealer: ${table.seats[h.dealer].name} · ${escape(h.stakes)}</p><p>${h.players.map(p=>`${escape(p.name)}: ${p.start} → ${p.end}${p.cards.length?` [${p.cards.map(escape).join(' ')}]`:''}`).join('<br>')}</p><p>Board: ${h.board.map(escape).join(' ')||'—'}</p><p>${h.actions.map(a=>escape(a.text)).join('<br>')}</p><strong>${h.awards.map(a=>`${table.seats[a.seat].name} ${escape(a.part)} +${a.amount}${a.hand?` · ${escape(a.hand)}`:''}`).join('<br>')}</strong></details>`).join(''):'<p>No completed hands yet.</p>';$('historyDialog').showModal();});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',schedule));
 setInterval(()=>{const elapsed=Math.floor((Date.now()-turnStarted)/1000);$('turnClock').style.width=`${Math.max(0,100-elapsed/30*100)}%`;$('turnClock').setAttribute('aria-label',`${elapsed} seconds · no forced timeout`);},1000);
+const requestedGame = new URLSearchParams(location.search).get('game');
+if (Object.hasOwn(GAME_RULES, requestedGame)) {
+  table.gameType = requestedGame;
+  $('game-select').value = requestedGame;
+}
 render();
