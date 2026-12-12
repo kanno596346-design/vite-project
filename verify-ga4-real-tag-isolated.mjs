@@ -46,7 +46,8 @@ try {
   context.on('response', r=>{const u=new URL(r.url());if(ga.test(u.hostname)) responses.push({phase,path:u.pathname,status:r.status()})});
   const page=await context.newPage();
   const go=async (tab,path)=>{
-    const r=await tab.goto(origin+path+'?q=ga4_privacy_test',{waitUntil:'load',timeout:25000});
+    const campaign=path==='/poker/'?'&utm_source=twoplustwo&utm_medium=referral&utm_campaign=first_hand_27_202612':'';
+    const r=await tab.goto(origin+path+'?q=ga4_privacy_test'+campaign,{waitUntil:'load',timeout:25000});
     assert.equal(r.status(),200);
     await expect(tab.locator('#analyticsPreferences summary')).toBeVisible();
   };
@@ -63,7 +64,7 @@ try {
   assert.equal(records.length,0);
   phase='granted';
   await choose(page,'granted');
-  const waitView=(path)=>expect.poll(()=>hits.filter(h=>h.name==='page_view'&&h.page===origin+path).length,{timeout:18000}).toBe(1);
+  const waitView=(path)=>expect.poll(()=>hits.filter(h=>h.name==='page_view'&&new URL(h.page).pathname===path).length,{timeout:18000}).toBe(1);
   await waitView('/poker/');
   await choose(page,'granted');
   await page.locator('#game-select').selectOption('niu-niu');
@@ -86,6 +87,8 @@ try {
   assert.equal(records.filter(r=>r.phase==='withdrawn').length,0);
   assert.equal(records.filter(r=>r.path.includes('/rum')||r.host.endsWith('cloudflareinsights.com')).length,0);
   assert.equal(hits.filter(h=>h.name==='page_view').length,3);
+  const pokerView=hits.find(h=>h.name==='page_view'&&new URL(h.page).pathname==='/poker/');
+  assert.equal(pokerView.page,origin+'/poker/?utm_source=twoplustwo&utm_medium=referral&utm_campaign=first_hand_27_202612');
   assert.equal(hits.filter(h=>h.name==='poker_game_start').length,2);
   assert.equal(hits.filter(h=>h.name==='poker_game_end').length,1);
   assert.equal(hits.filter(h=>h.name==='poker_replay').length,1);

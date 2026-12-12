@@ -14,12 +14,34 @@ const enabled = Boolean(pageTitle) && (mockEnabled || location.origin === 'https
 const disableKey = `ga-disable-${measurementId}`;
 const key = enabled ? analyticsPreferenceKey : 'mixtable-analytics-draft-preference';
 const consent = createAnalyticsConsent(() => window.localStorage, key);
+const canonicalLocation = 'https://mixtable.io' + location.pathname;
 const page = {
-  page_location: 'https://mixtable.io' + location.pathname,
+  page_location: canonicalLocation,
   page_title: pageTitle,
   page_referrer: '',
   ignore_referrer: true,
 };
+const campaignMediumBySource = new Map([
+  ['x', 'social'],
+  ['reddit', 'social'],
+  ['bluesky', 'social'],
+  ['twoplustwo', 'referral'],
+]);
+const campaignNames = new Set(['first_hand_27_202612', 'first_hand_27_en_202612']);
+
+function landingPageLocation() {
+  const query = new URLSearchParams(location.search);
+  const [sources, media, names] = ['utm_source', 'utm_medium', 'utm_campaign']
+    .map(key => query.getAll(key));
+  const [source] = sources;
+  const [medium] = media;
+  const [name] = names;
+  // Only send known public campaign labels. URL parameters can contain personal data.
+  if (sources.length !== 1 || media.length !== 1 || names.length !== 1
+      || campaignMediumBySource.get(source) !== medium || !campaignNames.has(name)) return canonicalLocation;
+  const campaign = new URLSearchParams({ utm_source: source, utm_medium: medium, utm_campaign: name });
+  return canonicalLocation + '?' + campaign;
+}
 let script;
 let ready = false;
 let initialized = false;
@@ -27,14 +49,13 @@ let configurationQueued = false;
 let pageViewSent = false;
 
 function command(...params) {
-  // gtag expects each entry to be an arguments object.
-  function enqueue() { window.dataLayer.push(arguments); }
-  enqueue(...params);
+  window.gtag(...params);
 }
 
 function send(name, params) {
   if (ready && consent.hasConsent() && !window[disableKey]) {
-    command('event', name, { ...params, ...page, send_to: measurementId });
+    const pageLocation = name === 'page_view' ? landingPageLocation() : canonicalLocation;
+    command('event', name, { ...params, ...page, page_location: pageLocation, send_to: measurementId });
   }
 }
 
@@ -61,6 +82,7 @@ function queueConfiguration() {
   if (configurationQueued) return;
   configurationQueued = true;
   window.dataLayer = window.dataLayer || [];
+  window.gtag ||= function gtag() { window.dataLayer.push(arguments); };
   command('consent', 'default', {
     analytics_storage: 'granted',
     ad_storage: 'denied',

@@ -50,7 +50,10 @@ try {
         body: Buffer.from(await response.arrayBuffer()) });
     });
     const page = await context.newPage();
-    const go = (target, path) => target.goto(production + path + '?q=PRIVATE%40example.invalid#PRIVATE');
+    const validCampaign = '&utm_source=twoplustwo&utm_medium=referral&utm_campaign=first_hand_27_202612';
+    const invalidCampaign = validCampaign + '&utm_campaign=PRIVATE%40example.invalid';
+    const go = (target, path, campaign = '') =>
+      target.goto(production + path + '?q=PRIVATE%40example.invalid' + campaign + '#PRIVATE');
     const choose = async (target, choice) => {
       const panel = target.locator('#analyticsPreferences');
       if (!(await panel.getAttribute('open') !== null)) await panel.locator('summary').click();
@@ -72,19 +75,22 @@ try {
     await idle(0, 0);
     passed++; console.log('PASS', width, 'all routes block Google before consent and after refusal');
 
+    await go(page, '/poker/', validCampaign);
+    await idle(0, 0);
     await choose(page, 'granted');
     await expect.poll(() => events.length).toBe(1);
     await choose(page, 'granted');
     await idle(1, 1);
-    await go(page, '/');
+    await go(page, '/', invalidCampaign);
     await expect.poll(() => events.length).toBe(2);
     const poker = await context.newPage();
     await go(poker, '/poker/');
     await expect.poll(() => events.length).toBe(3);
-    for (const [i, path] of ['/ja/', '/', '/poker/'].entries()) {
+    for (const [i, path] of ['/poker/', '/', '/poker/'].entries()) {
       const [command, event, params] = events[i];
       assert.deepEqual([command, event], ['event', 'page_view']);
-      assert.equal(params.page_location, production + path);
+      const expectedCampaign = i === 0 ? '?' + validCampaign.slice(1) : '';
+      assert.equal(params.page_location, production + path + expectedCampaign);
       assert.equal(params.page_referrer, '');
       assert.equal(params.send_to, 'G-Q35S246DX1');
       assert.doesNotMatch(JSON.stringify(params), /PRIVATE|example\.invalid/);
@@ -93,6 +99,7 @@ try {
       const config = await tab.evaluate(() => window.dataLayer.filter(record => record[0] === 'config').map(record => Array.from(record)));
       assert.equal(config.length, 1);
       assert.equal(config[0][2].send_page_view, false);
+      assert.doesNotMatch(JSON.stringify(config), /PRIVATE|example\.invalid/);
     }
     await idle(3, 3);
     passed++; console.log('PASS', width, 'consent shared and exactly one sanitized page view per document');
